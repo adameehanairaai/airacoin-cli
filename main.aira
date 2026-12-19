@@ -1,0 +1,57 @@
+import "http";
+import "json";
+import "file";
+import "time";
+
+say("=== AiraLang Live Crypto & Price Tracker ===");
+
+let host = "https://" + "api." + "coingecko.com";
+let path = "/api/v3" + "/simple/price?ids=";
+
+while true {
+    say("\n1. Check Bitcoin (BTC) Price");
+    say("2. Check Ethereum (ETH) Price");
+    say("3. View Price History Log");
+    say("4. Exit");
+
+    let choice = input("Select an option (1-4): ");
+
+    if (choice == "1" or choice == "2") {
+        let coin = "bitcoin";
+        if (choice == "2") {
+            coin = "ethereum";
+        }
+
+        say("Fetching live price...");
+        let full_url = host + path + coin + "&vs_currencies=inr,usd";
+        let response = http.get(full_url);
+
+        if (response != "") {
+            let data = json.parse(response);
+            let inr_price = data[coin]["inr"];
+            let usd_price = data[coin]["usd"];
+
+            let output = "[" + time.now() + "] " + coin.upper() + " -> INR: " + inr_price + " | USD: " + usd_price;
+            say(output);
+            
+            file.append("price_history.txt", output + "\n");
+            say("Saved to price_history.txt");
+        } else {
+            say("Failed to fetch data.");
+        }
+
+    } else if (choice == "3") {
+        if (file.exists("price_history.txt")) {
+            say("\n--- Saved Price History ---");
+            say(file.read("price_history.txt"));
+        } else {
+            say("No history found yet.");
+        }
+
+    } else if (choice == "4") {
+        say("Goodbye!");
+        break;
+    } else {
+        say("Invalid option! Please choose 1-4.");
+    }
+}
