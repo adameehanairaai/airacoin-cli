@@ -45,4 +45,4 @@ This application leverages the core standard library of **AiraLang**:
 1. Clone this repository:
    ```bash
    git clone https://github.com
-   cd aira-pulse
+   cd airacoin-cli
